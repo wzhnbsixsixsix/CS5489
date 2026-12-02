@@ -1,1 +1,167 @@
-# CS5489
+# CS5489 — AI 编辑区域定位（图像分割）
+
+> 任务：为每张照片输出**原图尺寸**的二值掩码，`1` 表示 AI 编辑像素，`0` 表示未编辑。
+
+本仓库是团队协作主仓库。当前阶段由**成员 A** 交付数据读取 / RLE 编解码代码与**固定数据划分清单**，供成员 **B（训练）、C（实验）、D（评分）、E（推理提交）** 直接使用。
+
+分工与里程碑见团队计划《CS5489_TEAM_PLAN.pdf》。
+
+---
+
+## 一、目录结构
+
+```
+CS5489/
+├── README.md                     # 使用指南（本文件）
+├── src/
+│   └── data_processing.py        # 成员 A 的数据处理完整代码（Step 1–5）
+├── data_split/
+│   ├── train_split.csv           # 训练集清单（3750 张）
+│   ├── val_split.csv             # 调参集清单（750 张）
+│   ├── test_split.csv            # 独立验证集清单（500 张）
+│   └── sample_check.png          # 20 张人工复核抽查图（原图 + 掩码叠加）
+└── docs/
+    └── A_DATA_HANDOFF.md         # 成员 A 的提交说明 / 交接说明
+```
+
+---
+
+## 二、数据划分清单（成员 B / C / D 使用）
+
+### 2.1 文件与列
+
+三个 `*_split.csv` 结构完全一致，列如下：
+
+| 列 | 类型 | 说明 |
+|---|---|---|
+| `ID` | 字符串 | 图像 ID，带前导零（如 `000001`） |
+| `split` | 字符串 | `train` / `val` / `test` |
+| `group` | 字符串 | 防泄漏分组。本数据集每个 ID 自成一组，因此 `group == ID` |
+| `height` | 整数 | 原图高度（像素） |
+| `width` | 整数 | 原图宽度（像素） |
+| `area_ratio` | 浮点 | 编辑面积占比 = 编辑像素数 / (height×width) |
+| `is_nonsquare` | 0/1 | 1 表示非正方形（height≠width） |
+
+> 划分是**确定性**的（`SEED=42`），重跑结果一致；三份集合互不重叠、且按编辑面积占比分层，分布一致。
+
+### 2.2 读取方式（务必保留 ID 前导零）
+
+```python
+import pandas as pd
+
+train = pd.read_csv("data_split/train_split.csv", dtype={"ID": str})
+val   = pd.read_csv("data_split/val_split.csv",   dtype={"ID": str})
+test  = pd.read_csv("data_split/test_split.csv",  dtype={"ID": str})
+
+print(len(train), len(val), len(test))   # 3750 750 500
+```
+
+⚠️ **必须 `dtype={"ID": str}`**，否则 `000001` 会被读成整数 `1` 而丢失前导零。读原始 `train.csv` 时同理。
+
+### 2.3 拿到“对齐的 RGB + 掩码”
+
+```python
+import re
+import numpy as np
+import pandas as pd
+from PIL import Image
+
+# 1) 读划分清单 + 原始标注，按 ID 合并
+split = pd.read_csv("data_split/train_split.csv", dtype={"ID": str})
+ann   = pd.read_csv(r"D:\AIGC Detection Dataset 2026\AIGC Detection Dataset 2026\train.csv",
+                    dtype={"ID": str}, keep_default_na=False)
+df = split.merge(ann[["ID", "annotation", "height", "width"]], on="ID", how="left")
+
+# 2) RLE 解码（列优先 + 1-based）
+def decode_rle(rle_str, height, width):
+    total = height * width
+    mask = np.zeros(total, dtype=np.uint8)
+    s = "" if rle_str is None else str(rle_str).strip()
+    if s == "" or s.lower() in ("nan", "none", "null", "na"):
+        return mask.reshape((height, width), order="F")
+    nums = [int(t) for t in re.split(r"[\s,;]+", s) if t != ""]
+    for start, length in zip(nums[0::2], nums[1::2]):
+        mask[start - 1 : start - 1 + length] = 1
+    return mask.reshape((height, width), order="F")
+
+# 3) 读取某一张图 + 掩码
+row  = df.iloc[0]
+img  = np.array(Image.open(rf"D:\AIGC Detection Dataset 2026\AIGC Detection Dataset 2026\train\images\{row['ID']}.webp").convert("RGB"))
+mask = decode_rle(row["annotation"], int(row["height"]), int(row["width"]))
+assert mask.shape == (row["height"], row["width"])
+```
+
+### 2.4 RLE 约定（务必保持一致）
+
+- 按**列优先**（Column-major，numpy `order="F"`）扫描。
+- **1-based** 索引。
+- 相邻两个数组成一对 `(start, length)`：从第 `start` 个像素开始，连续 `length` 个 `1`。
+- 例：`3 4 10 2` = 从第 3 个像素起连续 4 个 1；从第 10 个像素起连续 2 个 1。
+- 空掩码 = 空字符串（本数据集目前没有空掩码，见 §三）。
+
+完整实现见 `src/data_processing.py` 的 `decode_rle` / `mask_to_rle`（含边界检查与往返验证）。
+
+---
+
+## 三、关键数据事实（成员 A 统计）
+
+| 项 | 值 |
+|---|---|
+| 训练图总数 | 5,000（ID `000001`–`005000`，`.webp`） |
+| ID 重复 / 缺图 | 0 / 0 |
+| 空掩码图 | **0 张**（全部 5,000 张都有编辑区域） |
+| 非正方形图 | 4,338 张（**86.76%**） |
+| 面积占比 min / max | 0.00015（ID `001877`）/ 1.00000（ID `000486`） |
+| 面积占比 mean / median | 0.1164 / 0.0480 |
+| 面积占比 q90 / q99 | 0.3152 / 0.8507 |
+
+要点：**没有空掩码**、**非正方形占绝大多数**、**面积占比强右偏**（少数图几乎整幅被编辑）。因此训练/推理不要默认把所有图 resize 成正方形，需按 §2.3 用原图尺寸、并做好缩放回填还原。
+
+---
+
+## 四、复现数据处理（可选）
+
+成员 A 的完整流程（读取校验 → 解码 → 编码往返 → 分层划分 → 抽查图）在 `src/data_processing.py`，直接运行即可复现上面三份清单与抽查图。
+
+```bash
+python src/data_processing.py
+```
+
+运行前修改文件顶部 CONFIG 中的三个路径（数据集与图片**未入库**，见 §六）：
+
+```python
+CSV_PATH    = Path(r"D:\AIGC Detection Dataset 2026\AIGC Detection Dataset 2026\train.csv")
+IMAGES_DIR  = Path(r"D:\AIGC Detection Dataset 2026\AIGC Detection Dataset 2026\train\images")
+OUTPUT_DIR  = Path(r"E:\deepseek\output")
+```
+
+自检结果：RLE 往返 163 个用例 100% 还原（含全 0 / 全 1 / 跨列 / 非正方形）；全量 5,000 条 RLE 边界检查 0 错误。
+
+---
+
+## 五、交接与验收清单（A → B / C / D）
+
+接收方请确认以下各项（对应团队计划“交接清单”）：
+
+- [ ] 划分版本、`ID`、原图尺寸、掩码坐标三者一致（`split` 清单按 `ID` join `train.csv` 后，`height`/`width` 与 RLE 解码结果一致）。
+- [ ] 三份集合无重叠、数量为 3750 / 750 / 500。
+- [ ] 用固定清单能取出一批**对齐的 RGB 与掩码**（见 §2.3 示例）。
+
+成员 D 额外核对：组间无重叠（已用脚本断言通过）。
+
+---
+
+## 六、本地数据路径说明
+
+数据集与图片体积较大、且为本地课程数据，**不纳入 git**。本地路径：
+
+```
+D:\AIGC Detection Dataset 2026\AIGC Detection Dataset 2026\
+├── train.csv
+├── test.csv                 # 500 张公开测试（无标注，供 E 推理）
+├── sample_submission.csv
+├── train\images\            # 5000 张 .webp
+└── test\images\             # 500 张 .webp
+```
+
+公开测试图（`test.csv` 的 500 张）与助教保管的最终评估图，分别走对应的评估渠道，不参与本次训练/调参/独立验证划分。
