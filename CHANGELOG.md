@@ -1,5 +1,10 @@
 # CS5489 变更记录
 
+## 2026-12-03 · FUSED 和 SegFormer-B2 双模型计划
+
+- [双模型计划与项目进度](docs/DUAL_MODEL_PLAN.md) 汇总已完成的数据、训练、提交和离线环境工作，记录两条路线的实验、分工、验收和后续更新方式。
+- README 增加计划入口，标明当前进展和 ConvNeXt-Tiny 训练说明的位置。
+
 ## 2026-12-03 · Ubuntu 离线预训练权重
 
 - 训练支持以本地 TorchVision ConvNeXt-Tiny ImageNet 权重初始化编码器，并沿用预训练微调的学习率。新增 Ubuntu 驱动检查、离线安装与数据搬运步骤。
