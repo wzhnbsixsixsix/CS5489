@@ -1,0 +1,23 @@
+{
+  "images": 48,
+  "split": "val_split.csv",
+  "split_sha256": "8da15005c029725b7817e2812c9db55ee9331e4b93c37a35d8b7fce00a669fa9",
+  "checkpoint": "fused_opensdi.pth",
+  "backbone": "convnext_xxlarge.safetensors",
+  "device": "mps",
+  "input_size": 512,
+  "default_threshold": {
+    "threshold": 0.5,
+    "miou": 0.27282087078486134,
+    "mrecall": 0.4252537594817571,
+    "score": 0.31855073739393003,
+    "mean_predicted_coverage": 0.11433035501516331
+  },
+  "best_threshold": {
+    "threshold": 0.05,
+    "miou": 0.20478992792155995,
+    "mrecall": 0.8018471003230006,
+    "score": 0.38390707964199206,
+    "mean_predicted_coverage": 0.41816825567544197
+  }
+}

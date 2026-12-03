@@ -2,7 +2,7 @@
 
 > 任务：为每张照片输出**原图尺寸**的二值掩码，`1` 表示 AI 编辑像素，`0` 表示未编辑。
 
-本仓库是团队协作主仓库。团队已完成固定数据划分、ResNet-34 U-Net 基线和首次 Kaggle 提交。当前实验优先验证 FUSED 官方权重，SegFormer-B2 作为后续对照。D 负责统一评分，E 负责推理和提交。详见[双模型计划与项目进度](docs/DUAL_MODEL_PLAN.md)。
+本仓库是团队协作主仓库。团队已完成固定数据划分、ResNet-34 U-Net 基线、首次 Kaggle 提交和 FUSED 官方权重的 48 张图零样本评估。当前继续验证 FUSED，SegFormer-B2 作为后续对照。D 负责统一评分，E 负责推理和提交。详见[双模型计划与项目进度](docs/DUAL_MODEL_PLAN.md)。
 
 分工与里程碑见团队计划《CS5489_TEAM_PLAN.pdf》。
 

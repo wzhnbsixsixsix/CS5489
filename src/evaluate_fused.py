@@ -23,6 +23,7 @@ from export_baseline import write_csv
 from train_baseline import load_split
 
 THRESHOLDS = (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
+UNUSED_OPENSDI_KEYS = {"dinov2_mean", "dinov2_std", "seg_bridge.weight", "seg_bridge.bias"}
 
 
 def load_model(upstream, checkpoint, backbone, device):
@@ -48,8 +49,11 @@ def load_model(upstream, checkpoint, backbone, device):
     info = model.load_state_dict(weights, strict=False)
     missing = [key for key in info.missing_keys if not key.startswith("convnext.") and
                not key.endswith("num_batches_tracked")]
-    if missing or info.unexpected_keys:
-        raise RuntimeError(f"Checkpoint mismatch. Missing: {missing[:10]}. Unexpected: {info.unexpected_keys[:10]}.")
+    unexpected = sorted(set(info.unexpected_keys) - UNUSED_OPENSDI_KEYS)
+    if missing or unexpected:
+        raise RuntimeError(f"Checkpoint mismatch. Missing: {missing[:10]}. Unexpected: {unexpected[:10]}.")
+    if info.unexpected_keys:
+        print(f"Skipped unused OpenSDI checkpoint tensors: {', '.join(sorted(info.unexpected_keys))}")
     return model.to(device).eval(), settings.get("img_size", 512)
 
 

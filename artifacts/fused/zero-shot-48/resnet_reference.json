@@ -1,0 +1,25 @@
+{
+  "images": 48,
+  "model": "ResNet-34 U-Net",
+  "comparison_threshold": {
+    "threshold": 0.5,
+    "miou": 0.21103337258285557,
+    "mrecall": 0.330030849400257,
+    "score": 0.24673261562807605,
+    "mean_predicted_coverage": 0.08329130981214754
+  },
+  "submitted_threshold": {
+    "threshold": 0.05,
+    "miou": 0.1528769105548064,
+    "mrecall": 0.9225057220568988,
+    "score": 0.3837655540054341,
+    "mean_predicted_coverage": 0.6399753080102916
+  },
+  "best_threshold": {
+    "threshold": 0.05,
+    "miou": 0.1528769105548064,
+    "mrecall": 0.9225057220568988,
+    "score": 0.3837655540054341,
+    "mean_predicted_coverage": 0.6399753080102916
+  }
+}
