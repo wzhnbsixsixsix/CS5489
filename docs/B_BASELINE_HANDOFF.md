@@ -18,6 +18,22 @@
 
 权重 SHA-256 为 `e5adb5a9da7456d33c4be3b47a93e345c912c2664f88289cdc061daf59a32b5e`。用不同掩码面积的四张调参图检查了原图尺寸、二值输出和 RLE 往返。另用一张公开测试 WebP 验证了 CPU 推理和原图尺寸输出。
 
+## 公开测试集首次提交
+
+基线提交使用第 5 轮权重、输入长边 384 和阈值 0.05。这个阈值在固定的 750 张调参图上得到 mIoU `0.1462`、mRecall `0.8975`、综合分 `0.3716`。首次提交采用这个设置以保留较高召回。公开测试图的平均预测覆盖率为 63.7%，实际提交分数可作为后续对照。
+
+- [样例格式 CSV](../artifacts/baseline/submission/kaggle_submission.csv) 按数据包 `sample_submission.csv` 的 `ID,annotation,height,width,Usage` 及行顺序写入预测。
+- [课程模板格式 CSV](../artifacts/baseline/submission/notebook_submission.csv) 使用课程推理 Notebook 的 `ID,Predicted`。两份 CSV 包含相同的 500 条预测。以 Kaggle 页面显示的样例表头确定上传文件。
+- [导出记录](../artifacts/baseline/submission/export.json) 保存权重校验和、阈值、输入尺寸及掩码覆盖率。
+
+将 `ARCHIVE` 指向本地课程 ZIP，即可重新生成提交文件。
+
+```bash
+python src/export_baseline.py --archive "$ARCHIVE" \
+  --weights artifacts/baseline/model.pth --threshold 0.05 \
+  --output .baseline/submission
+```
+
 ## 用原始数据复现
 
 进入 CS5489 仓库根目录，安装训练依赖，并把 `ARCHIVE` 指向课程 ZIP。准备缓存大约需要 3 GB 磁盘空间。缓存与训练输出写入 `.baseline/`。

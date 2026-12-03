@@ -1,0 +1,10 @@
+{
+  "checkpoint_sha256": "e5adb5a9da7456d33c4be3b47a93e345c912c2664f88289cdc061daf59a32b5e",
+  "input_size": 384,
+  "threshold": 0.05,
+  "device": "mps",
+  "images": 500,
+  "empty_masks": 0,
+  "full_masks": 1,
+  "mean_predicted_coverage": 0.6371874331713347
+}
