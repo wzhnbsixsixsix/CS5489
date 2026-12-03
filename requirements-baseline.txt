@@ -1,0 +1,7 @@
+numpy
+Pillow
+torch>=2.9
+torchvision>=0.24
+pandas
+matplotlib
+scikit-learn

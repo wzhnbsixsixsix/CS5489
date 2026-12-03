@@ -1,0 +1,28 @@
+{
+  "input_size": 384,
+  "batch_size": 8,
+  "seed": 42,
+  "epochs": 6,
+  "imagenet": false,
+  "encoder_lr": 0.0003,
+  "decoder_lr": 0.001,
+  "min_lr": 3e-05,
+  "weight_decay": 0.0001,
+  "threshold": 0.5,
+  "cpu_threads": 4,
+  "amp": false,
+  "smoke_epochs": 18,
+  "smoke_lr": 0.001,
+  "log_every": 50,
+  "device": "mps",
+  "torch_version": "2.15.0",
+  "smoke": false,
+  "training_images": 3750,
+  "validation_images": 750,
+  "held_out_images": 500,
+  "split_sha256": {
+    "train_split.csv": "0f7c27b3ab068fe96e412101c9e7d55f2ea94fe397b8a2a8cb77a08988b9e54c",
+    "val_split.csv": "8da15005c029725b7817e2812c9db55ee9331e4b93c37a35d8b7fce00a669fa9",
+    "test_split.csv": "ebe81f4fe857822cc043bdcb8736d3fbc29b7f1f00936ed4b034e725caf2918e"
+  }
+}

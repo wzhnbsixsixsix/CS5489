@@ -6,6 +6,8 @@
 
 分工与里程碑见团队计划《CS5489_TEAM_PLAN.pdf》。
 
+成员 B 的复现步骤、基线模型和推理接口见[基线训练与交接](docs/B_BASELINE_HANDOFF.md)。
+
 ---
 
 ## 一、目录结构
