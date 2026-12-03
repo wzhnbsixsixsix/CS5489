@@ -80,14 +80,16 @@ def train(args, device):
     state = torch.load(latest, map_location="cpu", weights_only=True) if latest.exists() else None
     best_path = args.output / "model.pth"
     settings = dict(size=args.size, limit=args.limit, infer_batch=args.infer_batch, tta=False)
+    pretrained = args.imagenet or args.imagenet_weights is not None
     run_config = dict(settings=settings, source=source, batch=args.batch, epochs=args.epochs,
-                      pretrained=args.imagenet, dev_images=args.dev_images)
+                      pretrained=pretrained, dev_images=args.dev_images)
     if state is not None and state["run_config"] != run_config:
         raise ValueError("Training options changed. Use a different --output directory.")
-    model = FinalSegmenter(pretrained=args.imagenet and state is None)
+    model = FinalSegmenter(pretrained=args.imagenet and state is None,
+                           pretrained_path=args.imagenet_weights if state is None else None)
     model.to(device, memory_format=torch.channels_last)
     optimizer = torch.optim.AdamW([
-        {"params": model.encoder.parameters(), "lr": 6e-5 if args.imagenet else 3e-4},
+        {"params": model.encoder.parameters(), "lr": 6e-5 if pretrained else 3e-4},
         {"params": [p for key, p in model.named_parameters() if not key.startswith("encoder.")], "lr": 3e-4},
     ], weight_decay=1e-2)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs, eta_min=1e-6)
@@ -197,7 +199,10 @@ def main():
     parser.add_argument("--splits", type=Path, default=Path("data_split"))
     parser.add_argument("--weights", type=Path)
     parser.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
-    parser.add_argument("--imagenet", action="store_true")
+    initialization = parser.add_mutually_exclusive_group()
+    initialization.add_argument("--imagenet", action="store_true")
+    initialization.add_argument("--imagenet-weights", type=Path,
+                                help="Load a local TorchVision ConvNeXt-Tiny ImageNet checkpoint")
     parser.add_argument("--size", type=int, default=512)
     parser.add_argument("--limit", type=int, default=1280)
     parser.add_argument("--epochs", type=int, default=18)
@@ -214,6 +219,9 @@ def main():
         parser.error("Batch sizes, epochs and validation count must be positive")
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA unavailable. Install a Blackwell-compatible PyTorch build and check the driver.")
+    if args.mode in ("all", "train") and args.imagenet_weights is not None:
+        if not args.imagenet_weights.is_file():
+            parser.error(f"Local ImageNet checkpoint not found: {args.imagenet_weights}")
     torch.set_num_threads(4)
     device = torch.device(args.device)
     if args.mode in ("all", "train"):

@@ -12,10 +12,13 @@ from final_data import image_array, letterbox
 
 
 class FinalSegmenter(nn.Module):
-    def __init__(self, pretrained=False):
+    def __init__(self, pretrained=False, pretrained_path=None):
         super().__init__()
         weights = ConvNeXt_Tiny_Weights.DEFAULT if pretrained else None
-        self.encoder = convnext_tiny(weights=weights).features
+        backbone = convnext_tiny(weights=weights)
+        if pretrained_path is not None:
+            backbone.load_state_dict(torch.load(pretrained_path, map_location="cpu", weights_only=True))
+        self.encoder = backbone.features
         self.detail = nn.Sequential(nn.Conv2d(6, 24, 3, stride=2, padding=1),
                                     nn.BatchNorm2d(24), nn.GELU())
         self.up4 = UpBlock(768, 384, 128)
