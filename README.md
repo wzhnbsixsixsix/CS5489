@@ -2,13 +2,13 @@
 
 > 任务：为每张照片输出**原图尺寸**的二值掩码，`1` 表示 AI 编辑像素，`0` 表示未编辑。
 
-本仓库是团队协作主仓库。团队已完成固定数据划分、ResNet-34 U-Net 基线和首次 Kaggle 提交。下一阶段由 B、C 分别推进 SegFormer-B2 和 FUSED，D 负责统一评分，E 负责推理和提交。详见[双模型计划与项目进度](docs/DUAL_MODEL_PLAN.md)。
+本仓库是团队协作主仓库。团队已完成固定数据划分、ResNet-34 U-Net 基线和首次 Kaggle 提交。当前实验优先验证 FUSED 官方权重，SegFormer-B2 作为后续对照。D 负责统一评分，E 负责推理和提交。详见[双模型计划与项目进度](docs/DUAL_MODEL_PLAN.md)。
 
 分工与里程碑见团队计划《CS5489_TEAM_PLAN.pdf》。
 
 成员 B 的复现步骤、基线模型和推理接口见[基线训练与交接](docs/B_BASELINE_HANDOFF.md)。
 
-现有 ConvNeXt-Tiny 备选流程的训练、原尺寸校准与提交见[RTX 5080 训练说明](docs/FINAL_5080.md)。
+FUSED 实验的权重、运行方法和评分见[实验记录](docs/FUSED_EXPERIMENT.md)。
 
 ---
 
