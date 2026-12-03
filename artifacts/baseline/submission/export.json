@@ -6,5 +6,9 @@
   "images": 500,
   "empty_masks": 0,
   "full_masks": 1,
-  "mean_predicted_coverage": 0.6371874331713347
+  "mean_predicted_coverage": 0.6371874331713347,
+  "columns": [
+    "ID",
+    "Predicted"
+  ]
 }
