@@ -1,0 +1,139 @@
+{
+  "split_verification": {
+    "split_dir": "data_split",
+    "splits": {
+      "train": {
+        "count": 3750,
+        "id_min": "000001",
+        "id_max": "005000",
+        "unique_groups": 3750,
+        "small_lt1pct_count": 622,
+        "mean_area_ratio": 0.11692584383237102
+      },
+      "val": {
+        "count": 750,
+        "id_min": "000006",
+        "id_max": "004995",
+        "unique_groups": 750,
+        "small_lt1pct_count": 131,
+        "mean_area_ratio": 0.11470649630130962
+      },
+      "test": {
+        "count": 500,
+        "id_min": "000002",
+        "id_max": "004984",
+        "unique_groups": 500,
+        "small_lt1pct_count": 84,
+        "mean_area_ratio": 0.11503380847348285
+      }
+    },
+    "overlaps": {
+      "train_vs_val": {
+        "id_overlap_count": 0,
+        "group_overlap_count": 0
+      },
+      "train_vs_test": {
+        "id_overlap_count": 0,
+        "group_overlap_count": 0
+      },
+      "val_vs_test": {
+        "id_overlap_count": 0,
+        "group_overlap_count": 0
+      }
+    },
+    "archive_alignment": {
+      "archive_path": "D:\\datasets\\AIGC Detection Dataset 2026.zip",
+      "archive_train_count": 5000,
+      "dimension_mismatches": 0,
+      "aligned": true
+    },
+    "passed": true
+  },
+  "metric_unit_tests": {
+    "all_passed": true,
+    "cases": [
+      {
+        "name": "perfect_overlap",
+        "expected": {
+          "iou": 1.0,
+          "recall": 1.0,
+          "score": 1.0
+        },
+        "actual": {
+          "iou": 1.0,
+          "recall": 1.0,
+          "score": 1.0
+        },
+        "passed": true
+      },
+      {
+        "name": "completely_disjoint",
+        "expected": {
+          "iou": 0.0,
+          "recall": 0.0,
+          "score": 0.0
+        },
+        "actual": {
+          "iou": 0.0,
+          "recall": 0.0,
+          "score": 0.0
+        },
+        "passed": true
+      },
+      {
+        "name": "both_empty",
+        "expected": {
+          "iou": 1.0,
+          "recall": 1.0,
+          "score": 1.0
+        },
+        "actual": {
+          "iou": 1.0,
+          "recall": 1.0,
+          "score": 1.0
+        },
+        "passed": true
+      },
+      {
+        "name": "only_pred_empty",
+        "expected": {
+          "iou": 0.0,
+          "recall": 0.0,
+          "score": 0.0
+        },
+        "actual": {
+          "iou": 0.0,
+          "recall": 0.0,
+          "score": 0.0
+        },
+        "passed": true
+      },
+      {
+        "name": "only_gt_empty",
+        "expected": {
+          "iou": 0.0,
+          "recall": 0.0,
+          "score": 0.0
+        },
+        "actual": {
+          "iou": 0.0,
+          "recall": 0.0,
+          "score": 0.0
+        },
+        "passed": true
+      },
+      {
+        "name": "template_example",
+        "passed": true
+      },
+      {
+        "name": "empty_mask_rle",
+        "passed": true
+      },
+      {
+        "name": "nonsquare_roundtrip",
+        "passed": true
+      }
+    ]
+  }
+}
