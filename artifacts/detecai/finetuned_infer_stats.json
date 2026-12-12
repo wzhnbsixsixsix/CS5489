@@ -1,0 +1,12 @@
+{
+  "checkpoint": "artifacts\\detecai\\model_best.pth",
+  "checkpoint_sha256": "f6bbb20c2c693155c23423231346e42bc63a022e6d93e700d7efbdfbfb51ef0e",
+  "split": "data_split\\val_split.csv",
+  "images": 750,
+  "input_size": 644,
+  "device": "cuda",
+  "elapsed_sec": 168.15669229999912,
+  "ms_per_image": 224.20892306666548,
+  "peak_vram_mb": 2253.56201171875,
+  "probs_dir": "artifacts\\detecai\\probs_val_finetuned"
+}

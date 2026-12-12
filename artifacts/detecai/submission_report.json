@@ -1,0 +1,23 @@
+{
+  "checkpoint": "artifacts\\detecai\\model_best.pth",
+  "checkpoint_sha256": "f6bbb20c2c693155c23423231346e42bc63a022e6d93e700d7efbdfbfb51ef0e",
+  "output_csv": "artifacts\\detecai\\submission_detecai.csv",
+  "columns": [
+    "ID",
+    "Predicted"
+  ],
+  "rows": 500,
+  "id_order_matches_sample_submission": true,
+  "null_count": 0,
+  "input_size": 644,
+  "threshold": 0.1,
+  "empty_masks": 0,
+  "full_masks": 2,
+  "mean_predicted_coverage": 0.13882076279579064,
+  "median_predicted_coverage": 0.06685513180998098,
+  "min_predicted_coverage": 0.0008192062377929688,
+  "max_predicted_coverage": 1.0,
+  "elapsed_sec": 100.02244940000128,
+  "ms_per_image": 200.04489880000256,
+  "peak_vram_mb": 649.9091796875
+}

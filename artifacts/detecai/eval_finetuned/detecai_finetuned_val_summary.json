@@ -1,0 +1,313 @@
+{
+  "model": "DetecAI DINOv2-Base (Fine-Tuned)",
+  "images": 750,
+  "primary_threshold": 0.25,
+  "best_score_threshold": 0.1,
+  "best_miou_threshold": 0.35,
+  "all_foreground_reference": {
+    "miou": 0.11470649630130962,
+    "mrecall": 1.0,
+    "score": 0.38029454741091673,
+    "delta_score": 0.2935270236670572
+  },
+  "at_primary_threshold": {
+    "count": 750,
+    "miou": 0.6374445674305034,
+    "mrecall": 0.758701246255405,
+    "score": 0.6738215710779739,
+    "mean_pred_coverage": 0.11265809926399971,
+    "mean_gt_coverage": 0.11470649630130962,
+    "mean_fp_area_ratio": 0.022198055994395366,
+    "mean_bg_fpr": 0.030074860679086546,
+    "high_fp_gt10pct_count": 45,
+    "high_fp_gt10pct_rate": 0.06,
+    "all_foreground_reference": {
+      "miou": 0.11470649630130962,
+      "mrecall": 1.0,
+      "score": 0.38029454741091673,
+      "delta_score": 0.2935270236670572
+    },
+    "small_region": {
+      "threshold_area_ratio": 0.01,
+      "count": 131,
+      "miou": 0.40904363781115133,
+      "mrecall": 0.5874761117071057,
+      "score": 0.4625733799799376,
+      "mean_pred_coverage": 0.02003547006292093,
+      "mean_gt_coverage": 0.005418539061262124,
+      "mean_fp_area_ratio": 0.01662436217789474,
+      "mean_bg_fpr": 0.016696183366413323,
+      "zero_recall_count": 34,
+      "low_iou_lt005_count": 42
+    },
+    "area_buckets": [
+      {
+        "bucket": "<1%",
+        "count": 131,
+        "miou": 0.40904363781115133,
+        "mrecall": 0.5874761117071057,
+        "score": 0.4625733799799376,
+        "mean_pred_coverage": 0.02003547006292093,
+        "mean_fp_area_ratio": 0.01662436217789474,
+        "mean_bg_fpr": 0.016696183366413323
+      },
+      {
+        "bucket": "1%-5%",
+        "count": 253,
+        "miou": 0.6500130751013868,
+        "mrecall": 0.7783314894240653,
+        "score": 0.6885085993981902,
+        "mean_pred_coverage": 0.03449359214648477,
+        "mean_fp_area_ratio": 0.013194423671541462,
+        "mean_bg_fpr": 0.01355348379832504
+      },
+      {
+        "bucket": "5%-20%",
+        "count": 231,
+        "miou": 0.7107118319208349,
+        "mrecall": 0.8316816798741219,
+        "score": 0.7470027863068208,
+        "mean_pred_coverage": 0.11693879489056626,
+        "mean_fp_area_ratio": 0.028450131990963697,
+        "mean_bg_fpr": 0.03219408984329422
+      },
+      {
+        "bucket": ">=20%",
+        "count": 135,
+        "miou": 0.7101553173722445,
+        "mrecall": 0.7631868828349054,
+        "score": 0.7260647870110427,
+        "mean_pred_coverage": 0.3416976847183384,
+        "mean_fp_area_ratio": 0.03378208053096082,
+        "mean_bg_fpr": 0.0703931802484264
+      }
+    ]
+  },
+  "at_best_score_threshold": {
+    "count": 750,
+    "miou": 0.6290501725527033,
+    "mrecall": 0.7888772565701183,
+    "score": 0.6769982977579279,
+    "mean_pred_coverage": 0.12605144959516906,
+    "mean_gt_coverage": 0.11470649630130962,
+    "mean_fp_area_ratio": 0.031654599158743045,
+    "mean_bg_fpr": 0.042416529475704234,
+    "high_fp_gt10pct_count": 59,
+    "high_fp_gt10pct_rate": 0.07866666666666666,
+    "all_foreground_reference": {
+      "miou": 0.11470649630130962,
+      "mrecall": 1.0,
+      "score": 0.38029454741091673,
+      "delta_score": 0.29670375034701113
+    },
+    "small_region": {
+      "threshold_area_ratio": 0.01,
+      "count": 131,
+      "miou": 0.3924200008455988,
+      "mrecall": 0.6192220360692181,
+      "score": 0.46046061141268446,
+      "mean_pred_coverage": 0.02668756163457249,
+      "mean_gt_coverage": 0.005418539061262124,
+      "mean_fp_area_ratio": 0.023097227764037494,
+      "mean_bg_fpr": 0.023196665132779053,
+      "zero_recall_count": 28,
+      "low_iou_lt005_count": 41
+    },
+    "area_buckets": [
+      {
+        "bucket": "<1%",
+        "count": 131,
+        "miou": 0.3924200008455988,
+        "mrecall": 0.6192220360692181,
+        "score": 0.46046061141268446,
+        "mean_pred_coverage": 0.02668756163457249,
+        "mean_fp_area_ratio": 0.023097227764037494,
+        "mean_bg_fpr": 0.023196665132779053
+      },
+      {
+        "bucket": "1%-5%",
+        "count": 253,
+        "miou": 0.639448423852085,
+        "mrecall": 0.8080160298840887,
+        "score": 0.690018705661686,
+        "mean_pred_coverage": 0.04207741800244041,
+        "mean_fp_area_ratio": 0.019992191553422484,
+        "mean_bg_fpr": 0.020549146333662477
+      },
+      {
+        "bucket": "5%-20%",
+        "count": 231,
+        "miou": 0.698766384379263,
+        "mrecall": 0.8585021832373666,
+        "score": 0.746687124036694,
+        "mean_pred_coverage": 0.13159601791742365,
+        "mean_fp_area_ratio": 0.04019463946307498,
+        "mean_bg_fpr": 0.0455505589690825
+      },
+      {
+        "bucket": ">=20%",
+        "count": 135,
+        "miou": 0.7198898020560508,
+        "mrecall": 0.7985021912149269,
+        "score": 0.7434735188037136,
+        "mean_pred_coverage": 0.37035740539781875,
+        "mean_fp_area_ratio": 0.04720167668875673,
+        "mean_bg_fpr": 0.09668533948229223
+      }
+    ]
+  },
+  "at_best_miou_threshold": {
+    "count": 750,
+    "miou": 0.6386735448096766,
+    "mrecall": 0.7447051977496825,
+    "score": 0.6704830406916783,
+    "mean_pred_coverage": 0.1075113784469149,
+    "mean_gt_coverage": 0.11470649630130962,
+    "mean_fp_area_ratio": 0.018905335480093776,
+    "mean_bg_fpr": 0.025886147629773704,
+    "high_fp_gt10pct_count": 29,
+    "high_fp_gt10pct_rate": 0.03866666666666667,
+    "all_foreground_reference": {
+      "miou": 0.11470649630130962,
+      "mrecall": 1.0,
+      "score": 0.38029454741091673,
+      "delta_score": 0.2901884932807616
+    },
+    "small_region": {
+      "threshold_area_ratio": 0.01,
+      "count": 131,
+      "miou": 0.414630254238004,
+      "mrecall": 0.5746988355550621,
+      "score": 0.4626508286331214,
+      "mean_pred_coverage": 0.01762209045893968,
+      "mean_gt_coverage": 0.005418539061262124,
+      "mean_fp_area_ratio": 0.014280557930443671,
+      "mean_bg_fpr": 0.01434269284679925,
+      "zero_recall_count": 35,
+      "low_iou_lt005_count": 42
+    },
+    "area_buckets": [
+      {
+        "bucket": "<1%",
+        "count": 131,
+        "miou": 0.414630254238004,
+        "mrecall": 0.5746988355550621,
+        "score": 0.4626508286331214,
+        "mean_pred_coverage": 0.01762209045893968,
+        "mean_fp_area_ratio": 0.014280557930443671,
+        "mean_bg_fpr": 0.01434269284679925
+      },
+      {
+        "bucket": "1%-5%",
+        "count": 253,
+        "miou": 0.652904611838803,
+        "mrecall": 0.7645880661645764,
+        "score": 0.6864096481365349,
+        "mean_pred_coverage": 0.03185403080567235,
+        "mean_fp_area_ratio": 0.010923773471758573,
+        "mean_bg_fpr": 0.011216876376839685
+      },
+      {
+        "bucket": "5%-20%",
+        "count": 231,
+        "miou": 0.7129654852877081,
+        "mrecall": 0.81822314215217,
+        "score": 0.7445427823470466,
+        "mean_pred_coverage": 0.11115919779201351,
+        "mean_fp_area_ratio": 0.02414640021173533,
+        "mean_bg_fpr": 0.027294430373946382
+      },
+      {
+        "bucket": ">=20%",
+        "count": 135,
+        "miou": 0.7022866770770457,
+        "mrecall": 0.7466149946500718,
+        "score": 0.7155851723489535,
+        "mean_pred_coverage": 0.33028292963907285,
+        "mean_fp_area_ratio": 0.02938307691789949,
+        "mean_bg_fpr": 0.06216914681242608
+      }
+    ]
+  },
+  "artifacts": {
+    "per_image_csv": "artifacts\\detecai\\eval_finetuned\\detecai_finetuned_val_per_image.csv",
+    "thresholds_csv": "artifacts\\detecai\\eval_finetuned\\detecai_finetuned_val_thresholds.csv",
+    "threshold_curve_png": "artifacts\\detecai\\eval_finetuned\\detecai_finetuned_val_threshold_curve.png",
+    "failure_cases_json": "artifacts\\detecai\\eval_finetuned\\detecai_finetuned_val_failure_cases.json",
+    "small_region_misses_png": "artifacts\\detecai\\eval_finetuned\\detecai_finetuned_val_failure_small_region_misses.png",
+    "background_fp_png": "artifacts\\detecai\\eval_finetuned\\detecai_finetuned_val_failure_background_fp.png"
+  },
+  "at_threshold_0_05": {
+    "count": 750,
+    "miou": 0.6185224755059484,
+    "mrecall": 0.8092981217054142,
+    "score": 0.6757551693657882,
+    "mean_pred_coverage": 0.136895745222196,
+    "mean_gt_coverage": 0.11470649630130962,
+    "mean_fp_area_ratio": 0.03998396762705704,
+    "mean_bg_fpr": 0.05360697639598826,
+    "high_fp_gt10pct_count": 76,
+    "high_fp_gt10pct_rate": 0.10133333333333333,
+    "all_foreground_reference": {
+      "miou": 0.11470649630130962,
+      "mrecall": 1.0,
+      "score": 0.38029454741091673,
+      "delta_score": 0.29546062195487144
+    },
+    "small_region": {
+      "threshold_area_ratio": 0.01,
+      "count": 131,
+      "miou": 0.3768909445475911,
+      "mrecall": 0.6430328364969169,
+      "score": 0.4567335121323889,
+      "mean_pred_coverage": 0.03249956137243207,
+      "mean_gt_coverage": 0.005418539061262124,
+      "mean_fp_area_ratio": 0.02877764007955076,
+      "mean_bg_fpr": 0.028902737550634015,
+      "zero_recall_count": 27,
+      "low_iou_lt005_count": 41
+    },
+    "area_buckets": [
+      {
+        "bucket": "<1%",
+        "count": 131,
+        "miou": 0.3768909445475911,
+        "mrecall": 0.6430328364969169,
+        "score": 0.4567335121323889,
+        "mean_pred_coverage": 0.03249956137243207,
+        "mean_fp_area_ratio": 0.02877764007955076,
+        "mean_bg_fpr": 0.028902737550634015
+      },
+      {
+        "bucket": "1%-5%",
+        "count": 253,
+        "miou": 0.6286640423253465,
+        "mrecall": 0.8286614314235902,
+        "score": 0.6886632590548195,
+        "mean_pred_coverage": 0.04854675452518614,
+        "mean_fp_area_ratio": 0.025924586405380423,
+        "mean_bg_fpr": 0.02665455213360038
+      },
+      {
+        "bucket": "5%-20%",
+        "count": 231,
+        "miou": 0.6852426519429891,
+        "mrecall": 0.8752959070227423,
+        "score": 0.7422586284669149,
+        "mean_pred_coverage": 0.14345567663498882,
+        "mean_fp_area_ratio": 0.05026854829179463,
+        "mean_bg_fpr": 0.056989225288893074
+      },
+      {
+        "bucket": ">=20%",
+        "count": 135,
+        "miou": 0.7198228710117315,
+        "mrecall": 0.8214192075966132,
+        "score": 0.7503017719871959,
+        "mean_pred_coverage": 0.3925464902170659,
+        "mean_fp_area_ratio": 0.05960851743633942,
+        "mean_bg_fpr": 0.12230267367646619
+      }
+    ]
+  }
+}

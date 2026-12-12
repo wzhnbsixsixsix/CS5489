@@ -1,0 +1,32 @@
+{
+  "selected_variant": "finetuned",
+  "selected_checkpoint": "artifacts/detecai/model_best.pth",
+  "selected_checkpoint_sha256": "f6bbb20c2c693155c23423231346e42bc63a022e6d93e700d7efbdfbfb51ef0e",
+  "locked_threshold": 0.1,
+  "val_images": 750,
+  "comparison": {
+    "zeroshot": {
+      "checkpoint": "artifacts/detecai/pretrained/inference.pt",
+      "default_threshold": 0.45,
+      "default_score": 0.08676414255012878,
+      "best_score_threshold": 0.005,
+      "best_score": 0.16724322346508239,
+      "best_miou": 0.14327298160576754,
+      "best_mrecall": 0.2231737878034838
+    },
+    "finetuned": {
+      "checkpoint": "artifacts/detecai/model_best.pth",
+      "best_epoch": 6,
+      "best_score_threshold": 0.1,
+      "best_score": 0.6769982977579279,
+      "best_miou": 0.6290501725527033,
+      "best_mrecall": 0.7888772565701183,
+      "mean_pred_coverage": 0.12605144959516906,
+      "mean_bg_fpr": 0.042416529475704234,
+      "small_lt1pct_miou": 0.3924200008455988,
+      "small_lt1pct_mrecall": 0.6192220360692181,
+      "peak_miou_threshold": 0.35,
+      "peak_miou": 0.6386735448096766
+    }
+  }
+}

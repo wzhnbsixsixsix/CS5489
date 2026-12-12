@@ -1,0 +1,11 @@
+{
+  "model_id": "facebook/dinov2-base",
+  "input_size": 644,
+  "threshold": 0.45,
+  "epoch": 29,
+  "fine_tune_epoch": 29,
+  "export_sha256": "70d6f9e8fc3d05357f7ae41a2173427124e1c4d45dd90bd47f0f318d632e5ee9",
+  "checkpoint_bytes": 362081956,
+  "annotation_status": "custom_masks_approximate_requires_review",
+  "evaluation_status": "custom_test_reused_across_development_stages; new external holdout required"
+}
