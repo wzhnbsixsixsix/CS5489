@@ -1,0 +1,9 @@
+{
+  "checkpoint": "colour_4000.pt",
+  "threshold": 0.4,
+  "support": 90,
+  "count": 750,
+  "miou": 0.9849299163237389,
+  "mrecall": 0.9928969976501968,
+  "score": 0.9873200407216762
+}

@@ -1,4 +1,9 @@
 __pycache__/
+.native_cache/
+artifacts/native/*.pt
+artifacts/native/*.tmp
+artifacts/native/*.log
+artifacts/native/probs*/
 .baseline/
 .venv/
 artifacts/detecai/**/*.pt

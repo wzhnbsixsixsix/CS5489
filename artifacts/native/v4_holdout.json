@@ -1,0 +1,12 @@
+{
+  "mode": "test",
+  "count": 500,
+  "empty": 0,
+  "config_sha256": "ba5a23b9188e10d02a2ac7fa917f6801b1088104f001c68154ce248c72283824",
+  "csv_sha256": "63419ab6386157e59dbe0dbf9bdb41848bff6f3123b7cd987d7fc2cef5085b42",
+  "miou": 0.9896733809033343,
+  "mrecall": 0.9947430922515791,
+  "score": 0.9911942943078085,
+  "small_count": 84,
+  "small_score": 0.9817060636332089
+}

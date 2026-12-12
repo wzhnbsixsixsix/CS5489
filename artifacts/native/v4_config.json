@@ -1,0 +1,16 @@
+{
+  "phase_weight": 1,
+  "cut": 105,
+  "miou": 0.9893592152769782,
+  "mrecall": 0.9950466273041289,
+  "score": 0.9910654388851254,
+  "split": "val",
+  "count": 750,
+  "near_size": 8,
+  "support": 90,
+  "weights": {
+    "detail_8200.pt": "6f0d520a05ae60b81ca799a6422e3d2a3b52b1f80881f30d45209c780916d5ff",
+    "phase_6000.pt": "ec72736a66e85c2b304770f19b0c4bf54bfdf2849549f51a732aaf3e12adfc70"
+  },
+  "tta": false
+}

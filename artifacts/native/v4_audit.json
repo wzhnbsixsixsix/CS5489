@@ -1,0 +1,30 @@
+{
+  "holdout_bootstrap_95": [
+    0.9903867932361411,
+    0.9919872823303011
+  ],
+  "holdout_buckets": [
+    {
+      "min_area": 0,
+      "count": 84,
+      "score": 0.9817060636332092
+    },
+    {
+      "min_area": 0.01,
+      "count": 171,
+      "score": 0.9907064811239286
+    },
+    {
+      "min_area": 0.05,
+      "count": 152,
+      "score": 0.9937680753470955
+    },
+    {
+      "min_area": 0.2,
+      "count": 93,
+      "score": 0.9964546460619784
+    }
+  ],
+  "changed_vs_grid": 500,
+  "empty": 0
+}
