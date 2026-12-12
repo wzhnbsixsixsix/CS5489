@@ -4,7 +4,7 @@
 成员 A：DINOv3-IML + LoRA 轻量微调 + 导出提交 CSV（6GB 适配）
 
 来源     : https://github.com/Irennnne/DINOv3-IML
-模型     : 冻结 DINOv3 ViT 主干 + QKV 注入 LoRA + 3 层卷积头（ViT-S r32 ≈ 1.4M 可训练参数）
+模型     : 冻结 DINOv3 ViT 主干 + QKV 注入 LoRA + 3 层卷积头（ViT-S/B/L 可选，ViT-L r32 ≈ 9.1M）
 本脚本   : 绕开 IMDLBenCo 重型框架，用独立训练循环 + 我们自己的 data_split。
 
 用法:
@@ -98,11 +98,20 @@ def mask_to_rle(mask):
 
 
 def dice_loss(pred, target, valid=None, eps=1e-6):
+    """
+    Tversky loss：alpha 罚假阳性 FP、beta 罚假阴性 FN。
+    本任务编辑区只占 ~4.8%，模型容易"圈太大"(FP 多、recall 虚高)，
+    用 alpha>beta 压制 FP，提升 IoU。原为普通 Dice（对称，鼓励过预测），故换成 Tversky。
+    """
+    alpha, beta = 0.7, 0.3   # alpha 罚 FP，beta 罚 FN；可调
     if valid is None:
         valid = torch.ones_like(pred)
-    inter = (pred * target * valid).sum()
-    union = (pred * valid).sum() + (target * valid).sum()
-    return 1 - (2 * inter + eps) / (union + eps)
+    pred = pred * valid
+    target = target * valid
+    tp = (pred * target).sum()
+    fp = (pred * (1 - target)).sum()
+    fn = ((1 - pred) * target).sum()
+    return 1 - (tp + eps) / (tp + alpha * fp + beta * fn + eps)
 
 
 # =====================================================================
@@ -170,7 +179,10 @@ def forward_logits(model, img, image_size):
 
 def save_ckpt(model, args, path):
     """只保存可训练参数(LoRA + 分割头)，体积小。"""
-    trainable = {k: v for k, v in model.state_dict().items() if v.requires_grad}
+    # 注意：不能用 state_dict()（返回 detach 后的张量，requires_grad 全为 False，会存成空）。
+    # 必须用 named_parameters() 才能拿到真实的 requires_grad 标志。
+    trainable = {k: v.detach().cpu() for k, v in model.named_parameters() if v.requires_grad}
+    assert len(trainable) > 0, "save_ckpt: 没有可训练参数，检查模型是否真的可训练"
     torch.save({
         "model": trainable,
         "config": {
@@ -178,7 +190,7 @@ def save_ckpt(model, args, path):
             "lora_alpha": args.lora_alpha, "image_size": args.image_size,
         },
     }, path)
-    print("saved checkpoint:", path)
+    print("saved checkpoint:", path, f"({len(trainable)} 个张量)")
 
 
 # =====================================================================

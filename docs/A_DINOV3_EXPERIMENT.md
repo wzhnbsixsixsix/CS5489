@@ -1,105 +1,95 @@
-# 成员 A：DINOv3-IML + LoRA 轻量路线探索记录
+# 成员 A：DINOv3-IML + LoRA 轻量路线探索记录（已修正）
 
-> **结论先行**：冻结 DINOv3 ViT-S 主干 + QKV 注入 LoRA + 3 层卷积头的轻量路线，在 **6GB 笔记本上可完整跑通**（训练/导出/提交门禁全通过），但 val 综合分仅 **0.31**，低于基线(0.38)，更显著低于队友的 **DetecAI DINOv2-Base(0.677)**。本路线**不推荐作为最终提交**，仅作为「极低算力 LoRA 微调」的消融对照。
+> **结论先行**：DINOv3-IML **ViT-L** + LoRA + Tversky loss，在 750 张 val 上综合分 **0.605**（mIoU=0.545, mRecall=0.746, 阈值 0.9）。低于队友 DetecAI 的 0.677，但显著高于基线 0.38。作为「通用基础模型 + 轻量 LoRA」路线的对照，结论仍是：**专项预训练(DetecAI) > 通用语义(DINOv3 ViT-L) > 轻量 ViT-S**。
+
+> ⚠️ **重要更正**：本实验早期版本存在 checkpoint 保存 bug（详见 §6），导致此前报告的 0.29 / 0.31 / 0.345 均为「随机模型」分数，**已作废**。本文为修复后的真实结果。
 
 ## 1. 背景与动机
 
-组长推荐的 4 个模型中，DINOv3-IML 在 GPT 的咨询里被定位为「6GB 显存下用 LoRA 省显存」的选项（ViT-S + LoRA rank 32/64，可训练 1.4M/2.0M）。成员 A 用 6GB 的 RTX 3060 Laptop 实测这条路线，回答两个问题：① 6GB 能否跑通；② 轻量 LoRA 能否逼近或超过基线。
+组长推荐的 4 个模型中，DINOv3-IML 被 GPT 定位为「6GB 显存下用 LoRA 省显存」的选项。成员 A 先在 6GB 3060 Laptop 上跑通 ViT-S，后在 RTX 6000 Ada（48GB）上跑 ViT-L 加强版，验证「通用 DINOv3 主干 + LoRA」能否逼近专项模型。
 
 ## 2. 环境与依赖
 
 | 项 | 值 |
 |---|---|
-| 硬件 | RTX 3060 Laptop 6GB |
-| PyTorch | 2.11.0+cu128（CUDA 12.8） |
+| 训练卡 | RTX 6000 Ada（48GB） |
+| PyTorch | 2.11.0+cu128 |
 | peft | 0.22.0 |
-| 模型代码 | [Irennnne/DINOv3-IML](https://github.com/Irennnne/DINOv3-IML)（模型类 `DINOv3ForensicsLoRA`，可脱离 IMDLBenCo 直接 import） |
-| 主干 | [facebookresearch/dinov3](https://github.com/facebookresearch/dinov3) 的 `dinov3_vits16` |
-| 权重 | `dinov3_vits16_pretrain_lvd1689m-08c60483.pth`（86.5MB，Meta 授权下载 / HF 镜像） |
+| 模型代码 | [Irennnne/DINOv3-IML](https://github.com/Irennnne/DINOv3-IML)（`DINOv3ForensicsLoRA`） |
+| 主干 | [facebookresearch/dinov3](https://github.com/facebookresearch/dinov3) 的 `dinov3_vitl16` |
+| 权重 | `dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd.pth`（1.2GB，Meta 授权 / HF 镜像） |
 
-**两个工程坑（已解决，供复现参考）**：
-1. 官方 dinov3 的 `hubconf.py` 会把分割/检测/深度等重依赖（torchmetrics/mmseg 等）全部导入，而本项目只需要主干 → 用最小 `hubconf.py` 只暴露主干（见 `src/member_a_dinov3/hubconf.py`）。
-2. **pyarrow 与 torch 的 DLL 冲突**：Windows 下若先 `import torch` 再 `import pandas`，会触发 pyarrow 访问违规崩溃 → 必须在 torch 之前导入 pandas（`eval_val.py` 顶部已注释）。
+两个工程坑（供复现）：
+1. 官方 dinov3 `hubconf.py` 会导入 mmseg/torchmetrics 等重依赖 → 用最小 `hubconf.py`（`src/member_a_dinov3/hubconf.py`）只暴露主干。
+2. Windows 下 pyarrow 与 torch 的 DLL 冲突 → 先 import pandas 再 import torch。
 
 ## 3. 方法
 
-- **架构**：冻结 DINOv3 ViT-S/16 主干 + QKV 注入 LoRA(r=32, α=64) + 3 层卷积头（384→192→96→1），可训练参数 **1.42M**。
-- **损失**：BCE + Dice，只在有效区（排除填充）计算。
-- **输入**：等比缩放（最长边 512）+ 左上填充；归一化后再填 0（均值色）。
-- **训练**：AdamW lr=3e-4、wd=0.05，batch=1 + 梯度累积 10，AMP FP16，seed=42。
+- **架构**：冻结 DINOv3 **ViT-L/16** 主干 + QKV 注入 LoRA(r=32, α=64) + 3 层卷积头（1024→512→256→1），可训练参数 **9.1M**。
+- **损失**：**BCE + Tversky(α=0.7, β=0.3)**，只在有效区（排除填充）计算。Tversky 重罚假阳性，专门解决「预测圈太大、recall 虚高、IoU 低」的问题（此前普通 Dice 对称，会鼓励过预测）。
+- **输入**：等比缩放（最长边 512）+ 左上填充；归一化后再填 0。
+- **训练**：AdamW lr=3e-4、wd=0.05，batch=4 + 梯度累积 3（有效 batch 12），AMP FP16，seed=42，8 epoch。
 - **数据**：`train_split.csv`(3750) 训练、`val_split.csv`(750) 选轮次；**未触碰 `test_split.csv`(500)**。
 
-## 4. 实验与结果
+## 4. 结果（真实，已修复保存 bug）
 
-### 4.1 训练轨迹（val 综合分口径见 4.2）
-
-| 版本 | 预处理 | epochs | 最佳 epoch | val 综合分 |
-|---|---|---|---|---|
-| v1 | 直接拉伸 512×512 | 5 | 3 | 0.290 |
-| **v2** | **等比缩放+填充** | 6 | 4 | **0.313** |
-
-v2 训练 loss 轨迹（BCE+Dice）：epoch0 1.09 → epoch1 0.67 → epoch2 0.56 → epoch3 0.48 → epoch4 0.43 → epoch5 0.40；val_loss 最低 0.566（epoch4），epoch5 回升（0.642），开始过拟合。
-
-### 4.2 阈值扫描（v2，750 张 val）
+### 4.1 阈值扫描（750 张 val）
 
 | 阈值 | mIoU | mRecall | 综合分 |
 |---|---|---|---|
-| **0.10** | 0.106 | 0.797 | **0.313** |
-| 0.20 | 0.103 | 0.745 | 0.296 |
-| 0.50 | 0.098 | 0.643 | 0.261 |
-| 0.90 | 0.085 | 0.459 | 0.197 |
+| 0.50 | 0.536 | 0.761 | 0.603 |
+| 0.70 | 0.540 | 0.755 | 0.604 |
+| **0.90** | **0.545** | 0.746 | **0.605** |
 
-综合分 = 0.7×mIoU + 0.3×mRecall（团队口径）。
+综合分 = 0.7×mIoU + 0.3×mRecall。分数随阈值单调上升，最优阈值 ≥0.9。
 
-### 4.3 横向对比
+### 4.2 横向对比
 
 | 模型 | 综合分 |
 |---|---|
 | 全图预测为 AI（下界） | 0.380 |
 | ResNet-34 U-Net 基线（队友 B） | 0.38 |
-| **DINOv3-IML ViT-S LoRA（本实验）** | **0.31** |
+| DINOv3-IML ViT-S LoRA（早期，已作废） | — |
+| **DINOv3-IML ViT-L LoRA（本文）** | **0.605** |
 | **DetecAI DINOv2-Base（队友）** | **0.677** |
 
-## 5. 归因分析（为什么弱）
+## 5. 结论
 
-1. **预训练任务不对口**：DINOv3-IML 公开权重在传统篡改数据（CASIA/Columbia/NIST）上训练，迁移到 AI 编辑（修复）数据效果差；DetecAI 直接在 AI 编辑图上预训练，零样本即有 0.167。
-2. **特征分辨率太低**：主干输出 32×32（512/16），3 层卷积头无法恢复小编辑区域（本任务中位数 4.8%、<1% 有 622 张），导致严重过预测（覆盖率 61% vs 真值 11.6%，mIoU 仅 0.10）。
-3. **参数量与训练量不足**：可训练仅 1.42M、6 epoch（原仓库 100 epoch + 4 GPU）。
-4. **ViT-S 是最小配置**：论文中 ViT-L 比 ViT-S 高一大截（F1 0.847 vs 0.704），但 6GB 无法承载 L。
+1. **ViT-L + Tversky 把 mIoU 从随机模型的 0.11 拉到 0.545**，定位能力真实建立起来，说明「通用主干 + 轻量 LoRA + 抗过预测损失」是可行的。
+2. **仍低于 DetecAI 0.677**：DetecAI 专项预训练 + 多尺度 FPN + 高频残差分支，天然更适合本任务；DINOv3 ViT-L 是通用语义主干，上限低一档。
+3. 后续提分方向：**ViT-L 与 DetecAI 概率融合**（预期 0.70+），或 ViT-L 加 epoch / 提分辨率（768/896）。
 
-**结论**：本任务「专项预训练(DetecAI) >> 通用语义(ResNet-34 基线) > 轻量 LoRA(DINOv3-IML ViT-S)」。推荐以 DetecAI 为主力，本路线作为消融对照。
+## 6. 早期 bug 说明（透明度记录）
 
-## 6. 复现方法
+早期版本 `save_ckpt` 误用 `model.state_dict()`（返回 detach 后张量，`requires_grad` 全为 False），导致 checkpoint 只存了 config、**权重为空**，此前报告的 0.29/0.31/0.345 均为随机模型分数，已作废。现已改为 `model.named_parameters()` 并加断言校验，修复已通过验证（ViT-L checkpoint 36MB、9.1M 参数）。
+
+## 7. 复现方法
 
 ```bash
-# 1) 依赖
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128   # CUDA 版
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 pip install peft pillow numpy pandas
-
-# 2) 第三方仓库 + 权重
 git clone https://github.com/Irennnne/DINOv3-IML.git
 git clone https://github.com/facebookresearch/dinov3.git
-# 下载 dinov3_vits16_pretrain_lvd1689m-08c60483.pth 到 dinov3 目录（Meta 授权 / HF 镜像）
+# 下载 dinov3_vitl16 权重到 dinov3 目录
 
-# 3) 改路径（src/member_a_dinov3/train.py 顶部 DINOV3_IML_DIR、--dinov3_weights、--dinov3_repo 等）
+python train.py --mode train --model_type dinov3_vitl16 \
+  --dinov3_weights <vitl16.pth> --dinov3_repo <minimal_hubconf_dir> \
+  --train_csv <train.csv> --train_split <train_split.csv> --val_split <val_split.csv> \
+  --images_dir <train/images> --test_csv <test.csv> --test_images_dir <test/images> \
+  --image_size 512 --epochs 8 --batch_size 4 --accum_iter 3 --num_workers 8 --tag vitl_r32_fix
 
-# 4) 冒烟 → 训练 → 阈值扫描 → 导出
-python train.py --mode smoke
-python train.py --mode train --epochs 6 --num_workers 2 --tag vits_r32_v2
-python eval_val.py        # 阈值扫描（改 eval_val.py 里的 ckpt 路径）
-python train.py --mode export --ckpt <best.pth> --threshold 0.1 --tag vits_r32_v2
-
-# 5) 提交门禁
-python ../../src/member_a_submission_check.py -s <submission_dinov3.csv>
+python eval_val.py --ckpt <best.pth>
+python train.py --mode export --ckpt <best.pth> --threshold 0.9 --tag vitl_r32_fix ...
 ```
 
-## 7. 产物清单
+## 8. 产物清单
 
 | 产物 | 位置 |
 |---|---|
 | 训练/导出脚本 | `src/member_a_dinov3/train.py` |
 | 阈值扫描脚本 | `src/member_a_dinov3/eval_val.py` |
 | 最小 hubconf | `src/member_a_dinov3/hubconf.py` |
-| 提交 CSV（500 行，阈值 0.1） | `artifacts/member_a_dinov3/submission_dinov3.csv` |
+| 提交 CSV（500 行，阈值 0.9） | `artifacts/member_a_dinov3/submission_dinov3.csv` |
+| 训练好的 checkpoint（ViT-L，36MB） | `artifacts/member_a_dinov3/model_best.pth` |
 
-> 权重（dinov3 主干 86.5MB + LoRA checkpoint ~5MB）因体积/许可未入库，按 §6 复现获取。
+> DINOv3 主干权重（1.2GB）因体积/许可未入库，按 §7 获取。
