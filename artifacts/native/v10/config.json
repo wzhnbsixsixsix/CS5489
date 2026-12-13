@@ -1,0 +1,36 @@
+{
+  "rule": [
+    "direct",
+    112,
+    0
+  ],
+  "sig": "46b6ab05fa746ed228f042edb43ade85a521d73fe22ceb50f49d57dce7c9b3eb",
+  "base": [
+    "phase_mix",
+    3,
+    105,
+    0
+  ],
+  "comparisons": {
+    "threshold": [
+      "threshold",
+      90,
+      15
+    ],
+    "direct": [
+      "direct",
+      112,
+      0
+    ],
+    "blend": [
+      "blend",
+      105,
+      0
+    ],
+    "phase": [
+      "phase",
+      105,
+      0
+    ]
+  }
+}

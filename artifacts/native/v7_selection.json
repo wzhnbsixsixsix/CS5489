@@ -1,0 +1,14 @@
+{
+  "variant": [
+    "union_225",
+    225,
+    0
+  ],
+  "enclosed": true,
+  "density_cut": 0.65,
+  "eligible": 212,
+  "changed": 196,
+  "above_one_percent": 46,
+  "csv_sha256": "24ea9518c25e667abfbbbd0bfe0f6c41b420fe3588f105ccb474b5b49b0c8076",
+  "weight_sha256": "5af93d336e821d28d4dd9e158ed8f40107006d4f476fb1b9b96a27fa06616e4c"
+}

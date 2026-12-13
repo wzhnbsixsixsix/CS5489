@@ -1,0 +1,15 @@
+version,architecture,eval_split,n_images,threshold,miou,mrecall,score,small_lt1pct_score,kaggle_score,notes
+All-Foreground Ref,Constant All-1 Mask,val,750,N/A,0.114706,1.0,0.380295,0.303793,,Trivial recall=1 baseline
+Baseline (t=0.50),ResNet-34 U-Net 384px (Random Init),val,750,0.50,0.1800870796556692,0.3004643043262183,0.2162002470568339,0.1299191732949355,,Epoch 5
+Baseline (t=0.05),ResNet-34 U-Net 384px (Random Init),val,750,0.05,0.14620541951054047,0.8975428739231428,0.3716066558343211,0.26248933697932136,0.38344,First Kaggle submission
+FUSED Zero-Shot (t=0.50),ConvNeXt-XXL + Forensic Branch 512px,val_48,48,0.50,0.27282087078486134,0.4252537594817571,0.31855073739393003,,,Official checkpoint on 48 stratified val images
+FUSED Zero-Shot (t=0.05),ConvNeXt-XXL + Forensic Branch 512px,val_48,48,0.05,0.20478992792155995,0.8018471003230006,0.38390707964199206,,,Best threshold on 48 images
+DetecAI Zero-Shot (t=0.005),DINOv2-Base + FPN + HighPass 644px,val,750,0.005,0.14327298160576754,0.2231737878034838,0.16724322346508239,0.13595791723933218,,Official inference.pt zero-shot
+DetecAI Fine-tuned (t=0.25),DINOv2-Base + FPN + HighPass 644px,val,750,0.25,0.6374445674305034,0.758701246255405,0.6738215710779739,0.4625733799799376,,Primary threshold eval
+DetecAI Fine-tuned (t=0.10),DINOv2-Base + FPN + HighPass 644px,val,750,0.10,0.6290501725527033,0.7888772565701183,0.6769982977579279,0.4604606114126846,0.7081,Best val threshold; git 6f67e31
+V1 GridNet,Native CNN on 1ch JPEG Evidence,val,750,90/255 (0.35),0.9745987445367019,0.9841681111367492,0.9774695545167161,0.9657259960320455,,Native-resolution paradigm shift
+V2 ColourNet+ClipFill,Native CNN 16ch (Ev+Sat+Diff) + clip_fill(90),val,750,102/255 (0.40),0.9849299163237394,0.9928969976501958,0.9873200407216762,0.9744069404672256,,Added RGB derivatives & sat recovery
+V3 Context,V2 + ContextNet + Hole Fill,val,750,adaptive,0.9849266371504236,0.9929186575780852,0.9873242432787219,0.9744069404672256,,Sparse-evidence completion
+V4 Detail,Native Residual CNN 32ch + near(8) + fill(90),val,750,100/255 (0.39),0.9885734641042536,0.9948518801475317,0.9904569889172369,0.9804375669049409,,8200 steps; multiscale gradients
+V4 Phase (Current Best),Native Residual CNN 40ch (+UV phase) + near(8) + fill(90),val,750,105/255 (0.41),0.989359215276979,0.9950466273041293,0.9910654388851241,0.9815479935632593,,6000 steps; 8px aligned; V4.md notes no LB yet (native series LB=0.96386)
+V4 Phase (Holdout Test),Frozen V4 Phase on Local Holdout,test,500,105/255 (0.41),0.9896733809033343,0.9947430922515791,0.9911942943078085,0.9817060636332089,,One-time local holdout check

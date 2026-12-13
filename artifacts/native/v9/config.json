@@ -1,0 +1,19 @@
+{
+  "rule": [
+    "phase_mix",
+    3,
+    105,
+    0
+  ],
+  "seed": 907,
+  "n_calibration": 250,
+  "n_check": 500,
+  "weights": {
+    "boundary.pt": "ea702d1ce2cc4e80b5249db95969874d9be8127f7b549543cb10a57b10537417",
+    "texture_fold1.pt": "093ded141320de839471125185567c1fb49a8eabdd8386a0b43fddef5ef563d8",
+    "texture_fold2.pt": "dd9934e3e5528b2275dffa294f096ab83a251d3130e4560902d12bc15ce32ef4",
+    "texture_fold3.pt": "1aac710ca0677c5482bbc8f6d4bb7d20843191b122536ca3e5f59f29488aebcf",
+    "texture_fold4.pt": "d49bf88cde39e615b501c659db07baac6ffa399e89dd338385ce26c088f2a6ac",
+    "texture_fold5.pt": "1fc6b0506554ac01dfe0bbf45f4c7c20537d66485361aba135f002c2abb9565d"
+  }
+}
